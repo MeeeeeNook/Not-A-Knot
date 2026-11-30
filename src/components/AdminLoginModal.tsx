@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, AlertCircle, Sparkles, Share2 } from 'lucide-react';
-import { Lock } from './common/LockIcon';
+import { AlertCircle, X } from 'lucide-react';
 import { SellerUser } from '../types';
 import { signInWithGoogle, getGoogleLoginError } from '../utils/auth';
 import { getClientGeoLocation, getClientDeviceInfo, GeoLocationInfo } from '../utils/ipGeo';
@@ -81,42 +80,40 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 animate-in fade-in duration-200">
-      <div 
-        className="relative w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-2xl shadow-2xl overflow-hidden p-6 sm:p-8 text-white"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Glow ambient background accents */}
-        <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-48 h-48 bg-red-600/10 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Header with Logo */}
-        <div className="relative text-center mb-6">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-red-600/20 border border-amber-500/30 text-amber-400 mb-3 shadow-inner">
-            {logoUrl ? (
-              <img src={logoUrl} alt={brandName} className="w-10 h-10 object-contain" />
-            ) : (
-              <ShieldCheck className="w-7 h-7" />
-            )}
-          </div>
-          <h2 className="text-xl sm:text-2xl font-semibold tracking-normal text-white">
-            Đăng nhập hệ thống
-          </h2>
-          <p className="text-xs sm:text-sm text-neutral-400 mt-1.5 font-normal leading-relaxed">
-            Hệ thống quản lý dành cho người bán/affiliate
-          </p>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/40 backdrop-blur-sm p-4">
+      <section role="dialog" aria-modal="true" aria-labelledby="admin-login-title"
+        className="relative w-full max-w-sm max-h-[90dvh] overflow-auto rounded-3xl border border-slate-200 bg-[#FAF9F6] p-6 sm:p-8 shadow-xl text-slate-900"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') onClose();
+          if (event.key === 'Tab') {
+            const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+            const first = buttons[0];
+            const last = buttons[buttons.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        }}>
+        <button type="button" autoFocus aria-label="Đóng" onClick={onClose}
+          className="absolute top-3 right-3 grid h-10 w-10 place-items-center rounded-full text-slate-500 hover:bg-slate-200">
+          <X size={18} />
+        </button>
+        <div className="flex items-center gap-2 pr-8">
+          <img src={logoUrl || '/assets/logo.jpg'} alt="" className="h-8 w-8 rounded-lg object-contain" />
+          <span className="text-sm font-bold tracking-wide">{brandName}</span>
         </div>
-
-        {/* Error Alert */}
+        <h2 id="admin-login-title" className="mt-7 text-2xl font-bold tracking-tight">Đăng nhập quản trị</h2>
+        <p className="mt-2 mb-6 text-sm leading-relaxed text-slate-600">Dùng tài khoản Google đã được cấp quyền truy cập.</p>
         {errorMessage && (
-          <div className="mb-4 p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs sm:text-sm flex items-start gap-2.5 animate-in slide-in-from-top-1 font-normal">
-            <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-            <span>{errorMessage}</span>
+          <div role="alert" className="mb-4 flex gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-800">
+            <AlertCircle size={16} className="mt-0.5 shrink-0" />
+            {errorMessage}
           </div>
         )}
-
-        {/* Primary & Exclusive Authentication Method: Google Sign-In via Firebase Auth */}
-        <div className="space-y-4">
           <button
             type="button"
             onClick={handleGoogleLogin}
@@ -141,52 +138,10 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({
                 d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.34 0 3.25 2.64 1.26 6.58l4.02 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
               />
             </svg>
-            <span>{isLoading ? 'Đang xác thực Google...' : 'Đăng nhập bằng tài khoản Google'}</span>
+            <span>{isLoading ? 'Đang xác thực Google...' : 'Đăng nhập bằng Google'}</span>
           </button>
 
-          {/* Access Policy Explainer Card */}
-          <div className="p-4 rounded-xl bg-neutral-950/80 border border-neutral-800 text-xs space-y-2 text-neutral-300">
-            <div className="font-medium text-amber-400 flex items-center gap-1.5 text-xs">
-              <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>Cơ chế bảo mật Google Firebase Authentication</span>
-            </div>
-            <p className="text-[11px] text-neutral-400 leading-relaxed font-normal">
-              Hệ thống xác thực trực tiếp qua Google Firebase Authentication. Chỉ những tài khoản đã được quản trị viên cấp quyền mới có thể truy cập.
-            </p>
-          </div>
-        </div>
-
-        {/* Security Status */}
-        <div className="mt-5 p-2.5 rounded-xl bg-neutral-950/60 border border-neutral-800 text-[11px] text-neutral-400 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-neutral-400 font-normal">
-            <ShieldCheck className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span>Xác thực RSA Token mã hóa cấp Google Cloud</span>
-          </div>
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium border bg-emerald-500/10 text-emerald-400 border-emerald-500/20 flex items-center gap-1">
-            <Lock className="w-2.5 h-2.5" /> 100% Google Auth
-          </span>
-        </div>
-
-        {/* Footer info & Customer navigation fallback */}
-        <div className="mt-4 pt-3.5 border-t border-neutral-800 space-y-2.5 text-center">
-          <p className="text-xs text-neutral-400 font-normal">
-            Bạn là khách đi lạc?{' '}
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-amber-400 hover:text-amber-300 font-semibold underline underline-offset-4 transition-colors cursor-pointer ml-1"
-            >
-              Trở về cửa hàng
-            </button>
-          </p>
-          <div className="flex items-center justify-between text-[11px] text-neutral-500 pt-1">
-            <span>© 2026 {brandName}. Toàn bộ quyền được bảo lưu.</span>
-            <span className="flex items-center gap-1 text-neutral-400">
-              <Sparkles className="w-3 h-3 text-amber-500/60" /> Bảo mật đa tầng
-            </span>
-          </div>
-        </div>
-      </div>
+      </section>
     </div>
   );
 };
